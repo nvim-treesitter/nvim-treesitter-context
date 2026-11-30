@@ -58,6 +58,7 @@ Note: support for specific languages is strictly community maintained and can br
   - [x] `janet_simple`
   - [x] `java`
   - [x] `javascript`
+  - [x] `jinja`
   - [x] `json`
   - [x] `jsonnet`
   - [x] `julia`
@@ -88,6 +89,7 @@ Note: support for specific languages is strictly community maintained and can br
   - [x] `scss`
   - [x] `smali`
   - [x] `solidity`
+  - [x] `sql`
   - [x] `starlark`
   - [x] `svelte`
   - [x] `swift`
@@ -216,7 +218,6 @@ Note: support for specific languages is strictly community maintained and can br
   - [ ] `ipkg`
   - [ ] `ispc`
   - [ ] `javadoc`
-  - [ ] `jinja`
   - [ ] `jinja_inline`
   - [ ] `jjdescription`
   - [ ] `jq`
@@ -316,7 +317,6 @@ Note: support for specific languages is strictly community maintained and can br
   - [ ] `sourcepawn`
   - [ ] `sparql`
   - [ ] `sproto`
-  - [ ] `sql`
   - [ ] `squirrel`
   - [ ] `ssh_config`
   - [ ] `strace`
