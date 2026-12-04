@@ -91,6 +91,7 @@ Note: support for specific languages is strictly community maintained and can br
   - [x] `solidity`
   - [x] `sql`
   - [x] `starlark`
+  - [x] `supercollider`
   - [x] `svelte`
   - [x] `swift`
   - [x] `systemverilog`
@@ -321,7 +322,6 @@ Note: support for specific languages is strictly community maintained and can br
   - [ ] `ssh_config`
   - [ ] `strace`
   - [ ] `styled`
-  - [ ] `supercollider`
   - [ ] `superhtml`
   - [ ] `surface`
   - [ ] `sway`
