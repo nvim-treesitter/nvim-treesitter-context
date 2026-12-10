@@ -6,11 +6,24 @@ local cache = require('treesitter-context.cache')
 
 local get_query = vim.treesitter.query.get or vim.treesitter.query.get_query
 
+--- Not LanguageTree:contains() or tree_for_range(): they test the included
+--- ranges, which leave out a host-language line inside a combined injection.
+--- @param langtree vim.treesitter.LanguageTree
+--- @param range Range4
+--- @return TSTree?
+local function tree_spanning(langtree, range)
+  for _, tree in pairs(langtree:trees()) do
+    if vim.treesitter.node_contains(tree:root(), range) then
+      return tree
+    end
+  end
+end
+
 --- @param langtree vim.treesitter.LanguageTree
 --- @param range Range4
 --- @return TSNode[]?
 local function get_parent_nodes(langtree, range)
-  local tree = langtree:tree_for_range(range, { ignore_injections = true })
+  local tree = tree_spanning(langtree, range)
   if not tree then
     return
   end
@@ -226,24 +239,17 @@ end
 
 local M = {}
 
---- @param bufnr integer
+--- @param root_tree vim.treesitter.LanguageTree
 --- @param range Range4
 --- @return vim.treesitter.LanguageTree[]
-local function get_parent_langtrees(bufnr, range)
-  local root_tree = vim.treesitter.get_parser(bufnr)
-  if not root_tree then
-    return {}
-  end
-
-  --- @diagnostic disable-next-line:redundant-parameter added in 0.11
-  root_tree:parse(range, function(...) end)
+local function get_parent_langtrees(root_tree, range)
   local ret = { root_tree }
 
   while true do
     local child_langtree = nil
 
     for _, langtree in pairs(ret[#ret]:children()) do
-      if langtree:contains(range) then
+      if tree_spanning(langtree, range) then
         child_langtree = langtree
         break
       end
@@ -264,12 +270,12 @@ end
 --- @field order integer
 
 --- Parent nodes of a range in the LanguageTrees with a context query, in document order
---- @param bufnr integer
+--- @param parser vim.treesitter.LanguageTree
 --- @param line_range Range4
 --- @return TSContext.Parent[]
-local function get_context_parents(bufnr, line_range)
+local function get_context_parents(parser, line_range)
   local ret = {} --- @type TSContext.Parent[]
-  for _, tree in ipairs(get_parent_langtrees(bufnr, line_range)) do
+  for _, tree in ipairs(get_parent_langtrees(parser, line_range)) do
     local parents = get_parent_nodes(tree, line_range)
     local query = get_context_query(tree:lang())
     if parents and query then
@@ -357,6 +363,11 @@ function M.get(winid)
     row, col = c[1] - 1, c[2]
   end
 
+  -- From the window top: parsing only the cursor's line would skip an injection
+  -- with no region on it, as when that line is host-language code inside it.
+  --- @diagnostic disable-next-line:redundant-parameter added in 0.11
+  parser:parse({ top_row, 0, row + max_lines + 1, 0 }, function(...) end)
+
   local context_ranges = {} --- @type Range4[]
   local context_lines = {} --- @type string[][]
   local contexts_height = 0
@@ -370,7 +381,7 @@ function M.get(winid)
     context_lines = {}
     contexts_height = 0
 
-    for _, parent in ipairs(get_context_parents(bufnr, line_range)) do
+    for _, parent in ipairs(get_context_parents(parser, line_range)) do
       local parent_start_row = parent.node:range()
 
       local num_context_lines = math.min(max_lines, contexts_height)
