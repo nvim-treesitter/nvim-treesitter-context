@@ -408,7 +408,9 @@ local function copy_extmarks(bufnr, ctx_bufnr, contexts)
     for nm, id in pairs(api.nvim_get_namespaces()) do
       -- Only copy extmarks from core as they are the only ones we can update
       -- reliably.
-      if vim.startswith(nm, 'nvim.') then
+      -- Never the multicursor namespaces: marks there are cursor state, and setting one in
+      -- another buffer drops the Visual selections of the cursors in the source buffer.
+      if vim.startswith(nm, 'nvim.') and not vim.startswith(nm, 'nvim.multicursor') then
         namespaces[id] = true
       end
     end
