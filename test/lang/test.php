@@ -105,3 +105,12 @@ class Fruit {
 <!-- {{CURSOR}} -->
 <?php } ?>
 </ul>
+
+<!-- {{TEST}} -->
+<ul> <!-- {{CONTEXT}} -->
+
+
+
+
+<?php /* {{CURSOR}} */ ?>
+</ul>
