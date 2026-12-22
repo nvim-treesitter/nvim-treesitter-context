@@ -6,7 +6,7 @@ export XDG_DATA_HOME ?= $(HOME)/.data
 # nvim-treesitter
 # ------------------------------------------------------------------------------
 
-NVIM_TS_SHA ?= 47fc4a90
+NVIM_TS_SHA ?= 1550c58c
 NVIM_TS := deps/nvim-treesitter
 
 .PHONY: nvim-treesitter
